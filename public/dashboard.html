@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Maverick</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">Maverick</div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="dashboard-container">
+
+        <!-- HEADER -->
+        <div class="dashboard-header">
+            <h1>Threat Dashboard</h1>
+
+            <div>
+                <button class="btn btn-secondary" onclick="loadLogs()">Refresh</button>
+                <button class="btn btn-danger" onclick="clearLogs()">Clear</button>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3 id="stat-total">0</h3>
+                    <p>Total</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3 id="stat-hackers">0</h3>
+                    <p>Threats</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3 id="stat-safe">0</h3>
+                    <p>Safe</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- GRID -->
+        <div class="dashboard-grid">
+
+            <!-- LOG TABLE -->
+            <div class="card">
+
+                <div class="card-header">
+                    Recent Attack Logs
+                </div>
+
+                <div class="card-body">
+
+                    <!-- SEARCH -->
+                    <div style="margin-bottom:10px;">
+                        <input id="searchBox" placeholder="Search username..." style="padding:8px;border-radius:6px;border:none;width:200px;">
+                    </div>
+
+                    <table class="logs-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>User</th>
+                                <th>Persona</th>
+                                <th>Attack</th>
+                                <th>Risk</th>
+                                <th>Response</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="logs-body">
+                            <tr>
+                                <td colspan="6" class="no-data">
+                                    No data yet
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+
+            <!-- SIDE PANEL -->
+            <div>
+
+                <!-- AI PANEL -->
+                <div class="card">
+                    <div class="card-header">
+                        AI Analysis
+                    </div>
+
+                    <div class="card-body">
+                        <div id="ai-box">
+                            Waiting for data...
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        Maverick Honeypot • security@mavericklabs.ai
+    </div>
+
+    <!-- SCRIPT -->
+    <script>
+        async function loadLogs() {
+            const res = await fetch('/api/logs');
+            const data = await res.json();
+
+            const table = document.getElementById("logs-body");
+            table.innerHTML = "";
+
+            // SEARCH FILTER
+            const search = document.getElementById("searchBox").value?.toLowerCase() || "";
+            const filtered = data.filter(l => l.username.toLowerCase().includes(search));
+
+            if (filtered.length === 0) {
+                table.innerHTML = "<tr><td colspan='6'>No results</td></tr>";
+                return;
+            }
+
+            filtered.forEach(log => {
+                const row = document.createElement("tr");
+
+                row.innerHTML = `
+            <td>${log.time}</td>
+            <td>${log.username}</td>
+
+            <td>
+                <span style="background:#1f2937;padding:4px 8px;border-radius:6px;">
+                    ${log.persona}
+                </span>
+            </td>
+
+            <td>${log.attackType}</td>
+
+            <td>
+                <span style="
+                    padding:4px 8px;
+                    border-radius:6px;
+                    background:${getColor(log.riskLevel)};
+                ">
+                    ${log.riskLevel}
+                </span>
+            </td>
+
+            <td>${log.responseMessage}</td>
+        `;
+
+                table.appendChild(row);
+            });
+
+            // STATS
+            document.getElementById("stat-total").innerText = data.length;
+            document.getElementById("stat-hackers").innerText =
+                data.filter(l => l.isHacker).length;
+            document.getElementById("stat-safe").innerText =
+                data.filter(l => !l.isHacker).length;
+
+            // AI PANEL
+            if (data.length > 0) {
+                const latest = data[0];
+                document.getElementById("ai-box").innerText =
+                    latest.responseMessage + " (" + latest.attackType + ")";
+            }
+        }
+
+        // COLOR FUNCTION
+        function getColor(level) {
+            if (level === "Safe") return "#065f46";
+            if (level === "Low") return "#1e40af";
+            if (level === "High") return "#b91c1c";
+            return "#374151";
+        }
+
+        // CLEAR LOGS
+        async function clearLogs() {
+            await fetch('/api/clear', {
+                method: 'POST'
+            });
+            loadLogs();
+        }
+
+        // AUTO REFRESH
+        setInterval(loadLogs, 2000);
+        loadLogs();
+    </script>
+    <script src="layout.js"></script>
+</body>
+
+</html>

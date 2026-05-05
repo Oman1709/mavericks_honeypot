@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attack Replay | Maverick</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar scrolled">
+        <div class="nav-inner">
+            <a href="index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Maverick</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="login.html" class="nav-link">Honeypot</a>
+                <a href="dashboard.html" class="nav-link">Dashboard</a>
+                <a href="replay.html" class="nav-link active">Replay</a>
+            </div>
+            <div class="nav-actions">
+                <a href="dashboard.html" class="btn btn-ghost">Live Monitor</a>
+                <a href="login.html" class="btn btn-primary">Get Started</a>
+            </div>
+            <button class="mobile-toggle" onclick="toggleMobileNav()" aria-label="Toggle menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Nav -->
+    <div class="mobile-nav" id="mobileNav">
+        <div class="mobile-nav-links">
+            <a href="index.html" class="mobile-nav-link">Home</a>
+            <a href="login.html" class="mobile-nav-link">Honeypot</a>
+            <a href="dashboard.html" class="mobile-nav-link">Dashboard</a>
+            <a href="replay.html" class="mobile-nav-link active">Replay</a>
+        </div>
+    </div>
+
+    <!-- Replay Content -->
+    <main class="replay-container">
+        <div class="dashboard-header">
+            <h1>Attack Replay</h1>
+            <div class="dashboard-actions">
+                <select id="attack-select" class="btn btn-secondary" onchange="loadAttack(this.value)" style="appearance: auto; padding-right: 32px;">
+                    <option value="">Select an Attack</option>
+                </select>
+                <button class="btn btn-primary" onclick="playReplay()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Play Replay
+                </button>
+            </div>
+        </div>
+
+        <div class="replay-grid">
+            <!-- Terminal Window -->
+            <div class="terminal-window">
+                <div class="terminal-header">
+                    <div class="terminal-dot red"></div>
+                    <div class="terminal-dot yellow"></div>
+                    <div class="terminal-dot green"></div>
+                    <span class="terminal-title">maverick@honeypot:~</span>
+                </div>
+                <div class="terminal-body" id="terminal-body">
+                    <div class="terminal-line">
+                        <span class="terminal-prompt">$</span>
+                        <span class="terminal-output"> Select an attack from the dropdown to begin replay...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Panel -->
+            <div class="analysis-panel">
+                <h2>Attack Analysis</h2>
+
+                <div id="analysis-content">
+                    <div class="no-data" style="padding: 40px 0;">
+                        <div class="no-data-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </div>
+                        <p>Select an attack to view detailed analysis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentAttack = null;
+        let replayTimeout = null;
+
+        async function loadAttacks() {
+            try {
+                const response = await fetch('/api/logs');
+                const logs = await response.json();
+                const select = document.getElementById('attack-select');
+
+                select.innerHTML = '<option value="">Select an Attack</option>';
+
+                logs.forEach(log => {
+                    const option = document.createElement('option');
+                    option.value = log.id;
+                    option.textContent = `[${log.riskLevel}] ${log.username} - ${log.attackType} (${log.time})`;
+                    select.appendChild(option);
+                });
+            } catch (e) {
+                console.error('Error loading attacks:', e);
+            }
+        }
+
+        async function loadAttack(id) {
+            if (!id) return;
+
+            try {
+                const response = await fetch(`/api/log/${id}`);
+                currentAttack = await response.json();
+                displayAnalysis(currentAttack);
+                resetTerminal();
+            } catch (e) {
+                console.error('Error loading attack:', e);
+            }
+        }
+
+        function displayAnalysis(attack) {
+            const content = document.getElementById('analysis-content');
+
+            const riskClass = attack.riskLevel.toLowerCase();
+            const hackerStatus = attack.isHacker ?
+                '<span class="badge badge-hacker">THREAT</span>' :
+                '<span class="badge badge-normal">SAFE</span>';
+
+            content.innerHTML = `
+                <div class="analysis-item">
+                    <label>Timestamp</label>
+                    <div class="value">${attack.date} ${attack.time}</div>
+                </div>
+                
+                <div class="analysis-item">
+                    <label>Username</label>
+                    <div class="value" style="font-family: 'SF Mono', monospace; color: var(--cyan);">${escapeHtml(attack.username)}</div>
+                </div>
+                
+                <div class="analysis-item">
+                    <label>Password</label>
+                    <div class="value" style="font-family: 'SF Mono', monospace; color: var(--cyan);">${escapeHtml(attack.password)}</div>
+                </div>
+                
+                <div class="analysis-item">
+                    <label>Classification</label>
+                    <div class="value">${attack.attackType}</div>
+                </div>
+                
+                <div class="analysis-item">
+                    <label>Status</label>
+                    <div class="value">${hackerStatus}</div>
+                </div>
+                
+                <div class="analysis-item">
+                    <label>Threats Detected</label>
+                    <div class="threat-tags">
+                        ${attack.threats.length > 0 ? 
+                            attack.threats.map(t => `<span class="threat-tag">${t}</span>`).join('') : 
+                            '<span style="color: var(--green);">No threats detected</span>'}
+                    </div>
+                </div>
+                
+                <div class="risk-meter">
+                    <label>Risk Score: <strong>${attack.riskScore}/100</strong></label>
+                    <div class="risk-meter-bar">
+                        <div class="risk-meter-fill" style="width: ${attack.riskScore}%"></div>
+                    </div>
+                    <div class="risk-meter-labels">
+                        <span>Safe</span>
+                        <span>Low</span>
+                        <span>Medium</span>
+                        <span>High</span>
+                        <span>Critical</span>
+                    </div>
+                </div>
+                
+                <div class="ai-analysis-box">
+                    <h4>AI Analysis</h4>
+                    <p>${attack.aiAnalysis}</p>
+                </div>
+            `;
+        }
+
+        function resetTerminal() {
+            const terminal = document.getElementById('terminal-body');
+            terminal.innerHTML = `
+                <div class="terminal-line">
+                    <span class="terminal-prompt">$</span>
+                    <span class="terminal-output"> Attack loaded. Click "Play Replay" to start...</span>
+                </div>
+            `;
+        }
+
+        function playReplay() {
+            if (!currentAttack) {
+                alert('Please select an attack first.');
+                return;
+            }
+
+            const terminal = document.getElementById('terminal-body');
+            terminal.innerHTML = '';
+            
+            const lines = [
+                { type: 'prompt', text: 'maverick-honeypot --monitor --live' },
+                { type: 'output', text: 'Maverick Honeypot v2.0 Active...' },
+                { type: 'output', text: 'Waiting for connection...' },
+                { type: 'output', text: '' },
+                { type: 'warning', text: 'INCOMING CONNECTION DETECTED' },
+                { type: 'output', text: `   Source IP: ${currentAttack.ip}` },
+                { type: 'output', text: `   Timestamp: ${currentAttack.timestamp}` },
+                { type: 'output', text: '' },
+                { type: 'prompt', text: 'analyze --credentials' },
+                { type: 'output', text: 'Analyzing login attempt...' },
+                { type: 'output', text: '' },
+                { type: 'output', text: `   Username: "${escapeHtml(currentAttack.username)}"` },
+                { type: 'output', text: `   Password: "${escapeHtml(currentAttack.password)}"` },
+                { type: 'output', text: '' },
+                { type: 'prompt', text: 'detect --threats --ai' },
+                { type: 'output', text: 'Running AI threat analysis...' },
+            ];
+
+            if (currentAttack.threats.length > 0) {
+                currentAttack.threats.forEach(threat => {
+                    lines.push({ type: 'error', text: `   DETECTED: ${threat}` });
+                });
+            } else {
+                lines.push({ type: 'success', text: '   No malicious patterns detected' });
+            }
+
+            lines.push({ type: 'output', text: '' });
+            lines.push({ type: 'prompt', text: 'calculate --risk-score' });
+            
+            const riskColor = currentAttack.riskScore >= 50 ? 'error' : currentAttack.riskScore >= 25 ? 'warning' : 'success';
+            lines.push({ type: riskColor, text: `   Risk Score: ${currentAttack.riskScore}/100 (${currentAttack.riskLevel})` });
+            
+            lines.push({ type: 'output', text: '' });
+            lines.push({ type: 'prompt', text: 'verdict --final' });
+            
+            if (currentAttack.isHacker) {
+                lines.push({ type: 'error', text: '   VERDICT: ATTACKER DETECTED' });
+                lines.push({ type: 'error', text: `   Classification: ${currentAttack.attackType}` });
+            } else {
+                lines.push({ type: 'success', text: '   VERDICT: Normal login attempt' });
+            }
+            
+            lines.push({ type: 'output', text: '' });
+            lines.push({ type: 'output', text: 'Attack logged to database.' });
+            lines.push({ type: 'output', text: 'Returning to monitoring mode...' });
+
+            let i = 0;
+            function addLine() {
+                if (i < lines.length) {
+                    const line = lines[i];
+                    const div = document.createElement('div');
+                    div.className = 'terminal-line';
+                    
+                    if (line.type === 'prompt') {
+                        div.innerHTML = `<span class="terminal-prompt">$</span> <span class="terminal-command">${line.text}</span>`;
+                    } else {
+                        div.innerHTML = `<span class="terminal-${line.type}">${line.text}</span>`;
+                    }
+                    
+                    terminal.appendChild(div);
+                    terminal.scrollTop = terminal.scrollHeight;
+                    i++;
+                    replayTimeout = setTimeout(addLine, 150);
+                }
+            }
+            
+            addLine();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function toggleMobileNav() {
+            document.getElementById('mobileNav').classList.toggle('open');
+        }
+
+        // Auto-load attack from URL param
+        const urlParams = new URLSearchParams(window.location.search);
+        const attackId = urlParams.get('id');
+
+        loadAttacks().then(() => {
+            if (attackId) {
+                document.getElementById('attack-select').value = attackId;
+                loadAttack(attackId);
+            }
+        });
+    </script>
+    <script src="layout.js"></script>
+</body>
+
+</html>

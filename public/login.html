@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+         :root {
+            --ch-bg: #000000;
+            --ch-card: #1a1a1a;
+            --ch-accent: #d10f0f;
+            --ch-text: #f5f5f5;
+            --ch-sub: #c0c0c0;
+            --ch-border: #2a2a2a;
+            --ch-btn: #d10f0f;
+            --ch-btn-text: #ffffff;
+            --ch-input-bg: #111111;
+            --ch-input-border: #3d3d3d;
+            --ch-shadow: 0 4px 24px rgba(0, 0, 0, 0.8);
+            --ch-font: 'Google Sans', Roboto, sans-serif;
+            --ch-transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* SQL Injection → phpMyAdmin/database portal */
+        
+        .theme-sqli {
+            --ch-bg: #2c2c2c;
+            --ch-card: #1e1e1e;
+            --ch-accent: #ff6b35;
+            --ch-text: #e0e0e0;
+            --ch-sub: #aaa;
+            --ch-border: #444;
+            --ch-btn: #ff6b35;
+            --ch-input-bg: #2a2a2a;
+            --ch-input-border: #555;
+            --ch-shadow: 0 4px 20px rgba(0, 0, 0, .5);
+            --ch-font: 'Courier New', monospace;
+        }
+        /* Brute Force → SSH terminal */
+        
+        .theme-bruteforce {
+            --ch-bg: #0d1117;
+            --ch-card: #161b22;
+            --ch-accent: #00ff41;
+            --ch-text: #00ff41;
+            --ch-sub: #7ee787;
+            --ch-border: #30363d;
+            --ch-btn: #238636;
+            --ch-input-bg: #0d1117;
+            --ch-input-border: #30363d;
+            --ch-shadow: 0 4px 20px rgba(0, 255, 65, .08);
+            --ch-font: 'Courier New', monospace;
+        }
+        /* XSS → social media portal */
+        
+        .theme-xss {
+            --ch-bg: #667eea;
+            --ch-card: rgba(255, 255, 255, 0.97);
+            --ch-accent: #764ba2;
+            --ch-text: #2d1b69;
+            --ch-sub: #6b6b8a;
+            --ch-border: #e0d6f7;
+            --ch-btn: #764ba2;
+            --ch-input-bg: #f8f5ff;
+            --ch-input-border: #d0c4f0;
+            --ch-shadow: 0 8px 32px rgba(118, 75, 162, .25);
+            --ch-font: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        /* Path Traversal → enterprise file manager */
+        
+        .theme-traversal {
+            --ch-bg: #f0f2f5;
+            --ch-card: #fff;
+            --ch-accent: #0061d5;
+            --ch-text: #1c1e21;
+            --ch-sub: #65676b;
+            --ch-border: #dddfe2;
+            --ch-btn: #0061d5;
+            --ch-input-bg: #f0f2f5;
+            --ch-input-border: #ccd0d5;
+            --ch-shadow: 0 2px 4px rgba(0, 0, 0, .1), 0 8px 16px rgba(0, 0, 0, .1);
+            --ch-font: Helvetica, Arial, sans-serif;
+        }
+        /* Command Injection → router admin */
+        
+        .theme-cmdinject {
+            --ch-bg: #1a1a2e;
+            --ch-card: #16213e;
+            --ch-accent: #e94560;
+            --ch-text: #eaeaea;
+            --ch-sub: #a8a8b3;
+            --ch-border: #0f3460;
+            --ch-btn: #e94560;
+            --ch-input-bg: #0f3460;
+            --ch-input-border: #1a4f8a;
+            --ch-shadow: 0 4px 20px rgba(233, 69, 96, .2);
+            --ch-font: 'Courier New', monospace;
+        }
+        
+        body.login-page {
+            margin: 0;
+            min-height: 100vh;
+            font-family: var(--ch-font, sans-serif);
+            background: var(--ch-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: var(--ch-transition);
+        }
+        
+        .chameleon-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--ch-card);
+            border-bottom: 1px solid var(--ch-border);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .1);
+            transition: var(--ch-transition);
+        }
+        
+        .ch-logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--ch-accent);
+            transition: var(--ch-transition);
+        }
+        
+        .ch-nav a {
+            color: var(--ch-sub);
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+        }
+        
+        .login-container {
+            margin-top: 60px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 40px 16px;
+        }
+        
+        .login-box {
+            background: var(--ch-card);
+            border: 1px solid var(--ch-border);
+            border-radius: 12px;
+            padding: 44px 40px 36px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: var(--ch-shadow);
+            transition: var(--ch-transition);
+        }
+        
+        .portal-badge {
+            display: inline-block;
+            background: color-mix(in srgb, var(--ch-accent) 12%, transparent);
+            color: var(--ch-accent);
+            border: 1px solid color-mix(in srgb, var(--ch-accent) 25%, transparent);
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            transition: var(--ch-transition);
+        }
+        
+        .login-box h2 {
+            color: var(--ch-text);
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin: 0 0 6px;
+            font-family: var(--ch-font);
+            transition: var(--ch-transition);
+        }
+        
+        .login-box .subtitle {
+            color: var(--ch-sub);
+            font-size: 0.9rem;
+            margin: 0 0 24px;
+            transition: var(--ch-transition);
+        }
+        
+        .login-box input[type="text"],
+        .login-box input[type="password"] {
+            width: 100%;
+            box-sizing: border-box;
+            background: var(--ch-input-bg);
+            border: 1px solid var(--ch-input-border);
+            border-radius: 6px;
+            padding: 12px 14px;
+            font-size: 1rem;
+            color: var(--ch-text);
+            font-family: var(--ch-font);
+            margin-bottom: 14px;
+            outline: none;
+            transition: var(--ch-transition);
+        }
+        
+        .login-box input:focus {
+            border-color: var(--ch-accent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--ch-accent) 18%, transparent);
+        }
+        
+        .login-box button[type="submit"] {
+            width: 100%;
+            background: var(--ch-btn);
+            color: var(--ch-btn-text, #fff);
+            border: none;
+            border-radius: 6px;
+            padding: 13px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--ch-font);
+            margin-top: 8px;
+            transition: var(--ch-transition);
+            letter-spacing: 0.3px;
+        }
+        
+        .login-box button[type="submit"]:hover {
+            opacity: 0.88;
+            transform: translateY(-1px);
+        }
+        
+        .link {
+            color: var(--ch-accent);
+            font-size: 0.85rem;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 16px;
+            transition: color 0.3s;
+        }
+        
+        .footer-text {
+            color: var(--ch-sub);
+            font-size: 0.78rem;
+            margin-top: 24px;
+            text-align: center;
+            transition: var(--ch-transition);
+        }
+        
+        .error-box {
+            background: #fce8e6;
+            color: #c5221f;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            margin-bottom: 16px;
+        }
+        /* Chameleon indicator overlay — for defenders/devs */
+        
+        #chameleonIndicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(5, 10, 20, 0.92);
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid #00ff4130;
+            max-width: 280px;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.4s, transform 0.4s;
+            z-index: 9999;
+            pointer-events: none;
+            line-height: 1.6;
+        }
+        
+        #chameleonIndicator.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        #chameleonIndicator .ch-label {
+            color: #ff6b35;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+        /* Terminal prefix for hacker themes */
+        
+        .theme-bruteforce .login-box h2::before,
+        .theme-cmdinject .login-box h2::before {
+            content: '$ ';
+            color: var(--ch-accent);
+        }
+        
+        .theme-sqli .login-box h2::before {
+            content: '-- ';
+            color: var(--ch-accent);
+            opacity: 0.7;
+        }
+    </style>
+</head>
+
+<body class="login-page">
+
+    <header class="chameleon-header">
+        <div class="ch-logo" id="chLogo">Secure Portal</div>
+        <nav class="ch-nav">
+            <a href="index.html">Home</a>
+            <a href="/dashboard.html">Dashboard</a>
+        </nav>
+    </header>
+
+    <div class="login-container">
+        <div class="login-box">
+
+            <div class="portal-badge" id="portalBadge">Secure Access</div>
+            <h2 id="loginTitle">Sign in</h2>
+            <p class="subtitle" id="loginSubtitle">Use your account</p>
+
+            <div id="errorBox" class="error-box">
+                Invalid username or password
+            </div>
+
+            <form action="/login" method="POST">
+                <input type="text" name="username" id="usernameInput" placeholder="Email or phone" required />
+                <input type="password" name="password" id="passwordInput" placeholder="Password" required />
+                <a href="#" class="link" id="forgotLink">Forgot email?</a>
+                <button type="submit" id="submitBtn">Next</button>
+            </form>
+
+            <div class="footer-text" id="footerText">
+                Not your computer? Use Guest mode to sign in privately.
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Defender overlay: shows active chameleon theme -->
+    <div id="chameleonIndicator">
+        <span class="ch-label">🦎 CHAMELEON ACTIVE</span>
+        <span id="chStatus">Monitoring input — theme adapts to attack pattern</span>
+    </div>
+
+    <script>
+        // ── Error display ──
+        const params = new URLSearchParams(window.location.search);
+        if (!params.get("error")) {
+            document.getElementById("errorBox").style.display = "none";
+        }
+
+        // ── Theme definitions ──
+        const THEMES = {
+            default: {
+                cls: '',
+                logo: 'Secure Portal',
+                badge: 'Secure Access',
+                title: 'Sign in',
+                subtitle: 'Use your account',
+                userPh: 'Email or phone',
+                passPh: 'Password',
+                forgot: 'Forgot email?',
+                submit: 'Next',
+                footer: 'Not your computer? Use Guest mode to sign in privately.',
+                status: 'No threat detected — showing default portal'
+            },
+            sqli: {
+                cls: 'theme-sqli',
+                logo: 'phpMyAdmin 5.2',
+                badge: 'MySQL Database',
+                title: 'Database Login',
+                subtitle: 'Connect to your MySQL server instance',
+                userPh: 'DB Username (e.g. root)',
+                passPh: 'DB Password',
+                forgot: 'Contact your DBA',
+                submit: 'Connect →',
+                footer: 'Server: localhost:3306  |  MySQL 5.7.38  |  UTF-8',
+                status: '⚠ SQL Injection detected — showing DB portal'
+            },
+            bruteforce: {
+                cls: 'theme-bruteforce',
+                logo: 'SSH Server',
+                badge: 'Remote Shell',
+                title: 'SSH Login',
+                subtitle: 'Authenticate to the remote shell',
+                userPh: 'username',
+                passPh: 'password',
+                forgot: 'Use an SSH key instead',
+                submit: '$ ssh connect',
+                footer: 'OpenSSH_8.9p1  |  Protocol 2.0  |  Port 22',
+                status: '🔁 Brute force detected — showing SSH terminal'
+            },
+            xss: {
+                cls: 'theme-xss',
+                logo: '✦ SocialHub',
+                badge: 'Social Platform',
+                title: 'Welcome back',
+                subtitle: 'Sign in to your SocialHub account',
+                userPh: 'Email address',
+                passPh: 'Your password',
+                forgot: 'Forgot password?',
+                submit: 'Continue',
+                footer: 'By continuing you agree to our Terms and Privacy Policy.',
+                status: '⚡ XSS / Script injection detected — showing social portal'
+            },
+            traversal: {
+                cls: 'theme-traversal',
+                logo: 'FileVault Pro',
+                badge: 'File Manager',
+                title: 'Sign in to FileVault',
+                subtitle: 'Access your enterprise file storage',
+                userPh: 'Username or email',
+                passPh: 'Password',
+                forgot: 'Reset credentials',
+                submit: 'Access Files',
+                footer: 'FileVault Pro 3.2 — Enterprise File Management System',
+                status: '📁 Path traversal detected — showing file manager portal'
+            },
+            cmdinject: {
+                cls: 'theme-cmdinject',
+                logo: 'RouterAdmin',
+                badge: 'Device Console',
+                title: 'Admin Login',
+                subtitle: 'Cisco Router Management Console',
+                userPh: 'admin',
+                passPh: 'enable password',
+                forgot: 'Reset to factory defaults',
+                submit: '▶ Authenticate',
+                footer: 'Cisco IOS 15.2(4)M  |  Unauthorized access is prohibited by law.',
+                status: '💉 Command injection detected — showing router admin'
+            }
+        };
+
+        // ── Pattern detection ──
+        function detectTheme(user, pass) {
+            const combined = user + ' ' + pass;
+
+            if (/('|--|union\s+select|select\s+\*|insert\s+into|drop\s+table|1\s*=\s*1|or\s+1|%27|0x[0-9a-f]+|char\s*\(|exec\s*\(|xp_|information_schema|sleep\s*\(|benchmark\s*\()/i.test(combined))
+                return 'sqli';
+
+            if (/<script|javascript:|onerror\s*=|onload\s*=|alert\s*\(|<img\s|<svg|<iframe|eval\s*\(|document\.|window\.|String\.fromCharCode/i.test(combined))
+                return 'xss';
+
+            if (/(\|{1,2}|;|&&|\$\(|`|>\s*\/|\/bin\/|\/etc\/passwd|whoami|nc\s+-|curl\s+http|wget\s+http|bash\s+-i|python\s+-c|perl\s+-e)/i.test(combined))
+                return 'cmdinject';
+
+            if (/(\.\.\/|\.\.\\|%2e%2e%2f|%252e|\/etc\/|\/proc\/|\/var\/www|\/usr\/local|C:\\Windows|\.\.%2f)/i.test(combined))
+                return 'traversal';
+
+            if (/^(admin|root|administrator|password|123456|qwerty|letmein|test|guest|user|pass|abc123|password1|login|default|1234|111111|monkey|dragon|master)$/i.test(pass.trim()))
+                return 'bruteforce';
+
+            return 'default';
+        }
+
+        // ── Apply theme ──
+        let currentTheme = null;
+        let indicatorTimer;
+
+        function applyTheme(key) {
+            if (key === currentTheme) return;
+            currentTheme = key;
+            const t = THEMES[key];
+            const body = document.body;
+
+            // Swap class
+            Object.values(THEMES).forEach(th => {
+                if (th.cls) body.classList.remove(th.cls);
+            });
+            if (t.cls) body.classList.add(t.cls);
+
+            // Update text
+            document.getElementById('chLogo').textContent = t.logo;
+            document.getElementById('portalBadge').textContent = t.badge;
+            document.getElementById('loginTitle').textContent = t.title;
+            document.getElementById('loginSubtitle').textContent = t.subtitle;
+            document.getElementById('usernameInput').placeholder = t.userPh;
+            document.getElementById('passwordInput').placeholder = t.passPh;
+            document.getElementById('forgotLink').textContent = t.forgot;
+            document.getElementById('submitBtn').textContent = t.submit;
+            document.getElementById('footerText').textContent = t.footer;
+            document.getElementById('chStatus').textContent = t.status;
+
+            // Show indicator
+            const ind = document.getElementById('chameleonIndicator');
+            ind.classList.add('visible');
+            clearTimeout(indicatorTimer);
+            indicatorTimer = setTimeout(() => ind.classList.remove('visible'), 4500);
+        }
+
+        // ── Input listeners ──
+        let debounce;
+
+        function onInput() {
+            clearTimeout(debounce);
+            debounce = setTimeout(() => {
+                const u = document.getElementById('usernameInput').value;
+                const p = document.getElementById('passwordInput').value;
+                applyTheme((u || p) ? detectTheme(u, p) : 'default');
+            }, 280);
+        }
+
+        document.getElementById('usernameInput').addEventListener('input', onInput);
+        document.getElementById('passwordInput').addEventListener('input', onInput);
+
+        // ── Boot indicator ──
+        window.addEventListener('DOMContentLoaded', () => {
+            applyTheme('default');
+            const ind = document.getElementById('chameleonIndicator');
+            ind.classList.add('visible');
+            indicatorTimer = setTimeout(() => ind.classList.remove('visible'), 3000);
+        });
+    </script>
+    <script src="layout.js"></script>
+</body>
+
+</html>

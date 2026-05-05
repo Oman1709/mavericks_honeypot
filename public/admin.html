@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="navbar">Admin System</div>
+
+<div class="dashboard-container">
+
+    <h2>🛠️ System Control Panel</h2>
+
+    <p>Welcome Admin. Select an action:</p>
+
+    <button onclick="fakeAction('User Database Accessed')">View Users</button>
+    <button onclick="fakeAction('System Config Viewed')">System Config</button>
+    <button onclick="fakeAction('Export Attempted')">Export Data</button>
+
+</div>
+
+<script>
+function fakeAction(action) {
+    alert(action);
+}
+</script>
+<script src="layout.js"></script>
+</body>
+</html>
